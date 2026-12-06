@@ -1,5 +1,8 @@
 # TempWatch
 
+[![GitHub](https://img.shields.io/badge/GitHub-mertu187/TempWatch-181717?logo=github)](https://github.com/mertu187/TempWatch)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Laptop sıcaklığını görev çubuğu tepsisinden izleyen, eşikler aşıldığında Steam
 tarzı sıcak uyarılar gösteren hafif bir Windows uygulaması. CPU ve GPU
 sıcaklıklarını okur, iki GPU'yu ayrı ayrı izler ve uyarıya tıkladığınızda
@@ -67,7 +70,7 @@ Sıcaklık okuma [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/
 
 ## İndirme ve kurulum
 
-1. GitHub **Releases** sayfasından en son `TempWatch-<sürüm>-win-x64.zip`
+1. [GitHub Releases](https://github.com/mertu187/TempWatch/releases) sayfasından en son `TempWatch-<sürüm>-win-x64.zip`
    dosyasını indirin.
 2. ZIP'i bir klasöre açın.
 3. `TempWatch.exe` dosyasını çalıştırın (kurulum yok, taşınabilir).
