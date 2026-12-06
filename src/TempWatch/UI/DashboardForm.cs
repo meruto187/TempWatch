@@ -81,6 +81,7 @@ public sealed class DashboardForm : Form
         Theme.Changed += ApplyTheme;
         ApplyTheme();
         UpdateSnoozeButton();
+        LayoutPanel(); // position controls for the pre-first-snapshot state
     }
 
     public void ShowNearTray()
@@ -170,8 +171,6 @@ public sealed class DashboardForm : Form
             _status.Text = snapshot.Limited
                 ? Loc.T("panel.limited")
                 : gaveUp ? Loc.T("panel.noTemp") : Loc.T("panel.waiting");
-            _status.Bounds = new Rectangle(Ui.Scale(this, 16), Ui.Scale(this, 54),
-                Width - Ui.Scale(this, 32), Ui.Scale(this, 56));
         }
         else
         {
@@ -250,14 +249,27 @@ public sealed class DashboardForm : Form
             y += Ui.Scale(this, 62);
         }
 
-        if (_rows.Count == 0)
-            y += Ui.Scale(this, 62);
+        bool hasRows = _rows.Count > 0;
+        _spark.Visible = hasRows;
 
-        _sparkHeaderY = y + Ui.Scale(this, 4);
-        _spark.Bounds = new Rectangle(pad, _sparkHeaderY + Ui.Scale(this, 22),
-            Width - pad * 2, Ui.Scale(this, 66));
+        int fanY;
+        if (hasRows)
+        {
+            _sparkHeaderY = y + Ui.Scale(this, 4);
+            _spark.Bounds = new Rectangle(pad, _sparkHeaderY + Ui.Scale(this, 22),
+                Width - pad * 2, Ui.Scale(this, 66));
+            fanY = _spark.Bottom + Ui.Scale(this, 4);
+        }
+        else
+        {
+            // No sensors: show the explanation in the body and skip the empty
+            // sparkline, so the card stays compact instead of showing a void.
+            _status.Bounds = new Rectangle(pad, y + Ui.Scale(this, 4),
+                Width - pad * 2, Ui.Scale(this, 60));
+            _sparkHeaderY = 0;
+            fanY = _status.Bottom + Ui.Scale(this, 12);
+        }
 
-        int fanY = _spark.Bottom + Ui.Scale(this, 4);
         _fan.Bounds = new Rectangle(pad, fanY, Width - pad * 2, Ui.Scale(this, 20));
 
         int footerY = fanY + Ui.Scale(this, 26);
@@ -372,13 +384,16 @@ public sealed class DashboardForm : Form
                 Width - Ui.Scale(this, 14), Ui.Scale(this, 46));
 
         // sparkline header
-        TextRenderer.DrawText(g, Loc.T("panel.last10"), Fonts.Regular(8.1f),
-            new Rectangle(Ui.Scale(this, 16), _sparkHeaderY, Ui.Scale(this, 120), Ui.Scale(this, 18)),
-            Theme.Muted, TextFormatFlags.Left | TextFormatFlags.NoPrefix);
+        if (_spark.Visible)
+        {
+            TextRenderer.DrawText(g, Loc.T("panel.last10"), Fonts.Regular(8.1f),
+                new Rectangle(Ui.Scale(this, 16), _sparkHeaderY, Ui.Scale(this, 120), Ui.Scale(this, 18)),
+                Theme.Muted, TextFormatFlags.Left | TextFormatFlags.NoPrefix);
 
-        TextRenderer.DrawText(g, _sparkInfo, Fonts.Regular(8.1f),
-            new Rectangle(Width - Ui.Scale(this, 210), _sparkHeaderY, Ui.Scale(this, 194), Ui.Scale(this, 18)),
-            Theme.Muted, TextFormatFlags.Right | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, _sparkInfo, Fonts.Regular(8.1f),
+                new Rectangle(Width - Ui.Scale(this, 210), _sparkHeaderY, Ui.Scale(this, 194), Ui.Scale(this, 18)),
+                Theme.Muted, TextFormatFlags.Right | TextFormatFlags.NoPrefix);
+        }
     }
 
     protected override void OnDeactivate(EventArgs e)
