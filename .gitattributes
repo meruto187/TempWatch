@@ -1,0 +1,19 @@
+# Normalize text to LF in the repository; check out with native endings.
+* text=auto
+
+*.cs      text
+*.ps1     text
+*.yml     text
+*.yaml    text
+*.md      text
+*.json    text
+*.csproj  text
+*.sln     text
+*.manifest text
+
+# Keep binaries untouched.
+*.ttf     binary
+*.ico     binary
+*.png     binary
+*.zip     binary
+*.exe     binary

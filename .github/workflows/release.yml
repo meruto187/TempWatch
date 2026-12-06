@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build (e.g. 0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = "${{ github.event.inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            $version = "${{ github.ref_name }}".TrimStart('v')
+          }
+          ./build/publish.ps1 -Version $version
+
+      - name: Build release notes
+        shell: pwsh
+        run: |
+          $rel = Get-Content dist/release.json | ConvertFrom-Json
+          $sha = $rel.Sha256
+          $body = @"
+          ## TempWatch $($rel.Version)
+
+          Laptop sıcaklık izleyicisi — CPU/GPU sıcaklığını tepside gösterir, eşiklerde uyarır.
+
+          ### İndirme / Download
+          - `TempWatch-$($rel.Version)-win-x64.zip`
+          - Yalnızca bu resmî sürüm sayfasından indirin. Başka sitelerdeki dosyalara güvenmeyin.
+
+          ### Doğrulama / Verify
+          `` ``
+          SHA-256: $sha
+          `` ``
+          - VirusTotal: https://www.virustotal.com/gui/file/$sha
+          - Windows PowerShell: `Get-FileHash .\TempWatch-$($rel.Version)-win-x64.zip -Algorithm SHA256`
+
+          ### Kurulum / Install
+          1. ZIP'i açın ve `TempWatch.exe` dosyasını çalıştırın (kurulum gerekmez).
+          2. Windows SmartScreen "Windows korumalı bilgisayarınızı korudu" derse:
+             **Ek bilgi → Yine de çalıştır**.
+          3. İlk açılışta yönetici (UAC) onayı istenir — CPU sıcaklık sensörleri için gereklidir.
+
+          ### Notlar
+          - .NET 8 çalışma zamanı gerekmez (self-contained tek dosya).
+          - Kaynak kod ve lisans: `LICENSE` (MIT). Ayrıntılar `THIRD-PARTY-NOTICES.md`.
+          "@
+          $body | Set-Content -Path dist/notes.md -Encoding UTF8
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          body_path: dist/notes.md
+          files: |
+            dist/*.zip
+            dist/*.zip.sha256
+          draft: false
+          prerelease: false
