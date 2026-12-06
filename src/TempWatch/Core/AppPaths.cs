@@ -30,7 +30,7 @@ public static class AppInfo
 {
     public const string Name = "TempWatch";
     public const string Version = "0.1.0";
-    public const string RepoUrl = "https://github.com/mertu187/TempWatch";
+    public const string RepoUrl = "https://github.com/meruto187/TempWatch";
 }
 
 public static class Elevation
